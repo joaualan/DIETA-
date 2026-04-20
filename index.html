@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Semanal · Dra. Valerio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1a14;
+  --card: #162019;
+  --card2: #1c2b20;
+  --green: #4ade80;
+  --green2: #86efac;
+  --green-dim: #22543d;
+  --amber: #fbbf24;
+  --amber-dim: #78350f;
+  --rose: #fb7185;
+  --sky: #38bdf8;
+  --text: #e8f5e0;
+  --muted: #6b8c6e;
+  --border: #1f3025;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── NOISE OVERLAY ─── */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ─── HERO ─── */
+.hero {
+  position:relative;
+  padding: 48px 20px 36px;
+  text-align:center;
+  overflow:hidden;
+}
+.hero-glow {
+  position:absolute;
+  top:-60px; left:50%;
+  transform:translateX(-50%);
+  width:400px; height:300px;
+  background: radial-gradient(ellipse, rgba(74,222,128,0.12) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-tag {
+  display:inline-block;
+  border:1px solid var(--green-dim);
+  color: var(--green);
+  font-size:10px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  padding: 4px 14px;
+  border-radius:99px;
+  margin-bottom:16px;
+  font-weight:500;
+}
+.hero h1 {
+  font-family:'Cormorant Garamond', serif;
+  font-size: clamp(36px, 8vw, 64px);
+  font-weight:700;
+  line-height:1;
+  color:white;
+  margin-bottom:8px;
+}
+.hero h1 span { color: var(--green); }
+.hero-sub {
+  color: var(--muted);
+  font-size:14px;
+  margin-bottom:24px;
+}
+.chips {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  margin-bottom:8px;
+}
+.chip {
+  background: var(--card2);
+  border:1px solid var(--border);
+  padding: 5px 14px;
+  border-radius:99px;
+  font-size:12px;
+  color: var(--green2);
+}
+.alan-note {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background: rgba(251,191,36,0.08);
+  border:1px solid rgba(251,191,36,0.2);
+  color: var(--amber);
+  font-size:11.5px;
+  padding:6px 14px;
+  border-radius:8px;
+  margin-top:8px;
+}
+
+/* ─── HORARIO BANNER ─── */
+.horario-strip {
+  display:flex;
+  overflow-x:auto;
+  gap:0;
+  padding: 0 16px;
+  margin-bottom:32px;
+  scrollbar-width:none;
+}
+.horario-strip::-webkit-scrollbar { display:none; }
+.h-slot {
+  flex-shrink:0;
+  background: var(--card);
+  border:1px solid var(--border);
+  border-right:none;
+  padding: 10px 16px;
+  text-align:center;
+  min-width:90px;
+}
+.h-slot:first-child { border-radius:12px 0 0 12px; }
+.h-slot:last-child { border-radius:0 12px 12px 0; border-right:1px solid var(--border); }
+.h-slot .hora { font-size:13px; font-weight:600; color:var(--green); }
+.h-slot .momento { font-size:10px; color:var(--muted); margin-top:2px; }
+.h-slot .emoji { font-size:18px; display:block; margin-bottom:2px; }
+
+/* ─── TABS ─── */
+.tabs-wrap {
+  padding: 0 16px;
+  margin-bottom:24px;
+  position:sticky;
+  top:0;
+  z-index:10;
+  background: var(--bg);
+  padding-top:12px;
+  padding-bottom:12px;
+}
+.tabs {
+  display:flex;
+  overflow-x:auto;
+  gap:6px;
+  scrollbar-width:none;
+  background: var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:4px;
+}
+.tabs::-webkit-scrollbar { display:none; }
+.tab {
+  flex-shrink:0;
+  padding: 8px 16px;
+  border-radius:8px;
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+  white-space:nowrap;
+  border:none;
+  background:none;
+  font-family:'Outfit',sans-serif;
+}
+.tab.active {
+  background: var(--green);
+  color: #0f1a14;
+  font-weight:600;
+}
+
+/* ─── DAY VIEW ─── */
+.day-view {
+  display:none;
+  padding: 0 16px;
+  animation: fadeUp 0.3s ease;
+}
+.day-view.active { display:block; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ─── PREP NOCTURNO BANNER ─── */
+.prep-banner {
+  background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(56,189,248,0.03));
+  border:1px solid rgba(56,189,248,0.2);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:20px;
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+}
+.prep-banner .icon { font-size:22px; flex-shrink:0; margin-top:2px; }
+.prep-banner h4 { color:var(--sky); font-size:13px; font-weight:600; margin-bottom:4px; }
+.prep-banner ul { list-style:none; }
+.prep-banner ul li {
+  font-size:12px;
+  color: rgba(255,255,255,0.6);
+  padding: 2px 0;
+  padding-left:14px;
+  position:relative;
+}
+.prep-banner ul li::before { content:'→'; position:absolute; left:0; color:var(--sky); }
+
+/* ─── MEAL CARD ─── */
+.meal-card {
+  background: var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  margin-bottom:12px;
+  overflow:hidden;
+  transition: border-color 0.2s;
+}
+.meal-card:hover { border-color: var(--green-dim); }
+
+.meal-header {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:16px;
+  cursor:pointer;
+  user-select:none;
+}
+.meal-badge {
+  width:44px; height:44px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  flex-shrink:0;
+}
+.badge-desayuno { background: rgba(251,191,36,0.12); }
+.badge-colacion1 { background: rgba(74,222,128,0.1); }
+.badge-comida { background: rgba(251,113,133,0.1); }
+.badge-colacion2 { background: rgba(74,222,128,0.1); }
+.badge-cena { background: rgba(56,189,248,0.1); }
+
+.meal-info { flex:1; }
+.meal-tipo {
+  font-size:10px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-weight:600;
+  margin-bottom:2px;
+}
+.tipo-desayuno { color:var(--amber); }
+.tipo-colacion { color:var(--green); }
+.tipo-comida { color:var(--rose); }
+.tipo-cena { color:var(--sky); }
+
+.meal-nombre {
+  font-size:15px;
+  font-weight:600;
+  color:white;
+  line-height:1.3;
+}
+.meal-hora {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:2px;
+}
+.meal-arrow {
+  color:var(--muted);
+  font-size:16px;
+  transition:transform 0.3s;
+  flex-shrink:0;
+}
+.meal-card.open .meal-arrow { transform:rotate(180deg); }
+
+/* ─── MEAL BODY ─── */
+.meal-body {
+  display:none;
+  border-top:1px solid var(--border);
+  padding:20px;
+  animation: fadeUp 0.25s ease;
+}
+.meal-card.open .meal-body { display:block; }
+
+.section-label {
+  font-size:10px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:600;
+  margin-bottom:10px;
+  margin-top:18px;
+}
+.section-label:first-child { margin-top:0; }
+
+/* ingredientes */
+.ingredientes {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:4px;
+}
+.ing-tag {
+  background: var(--card2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding: 5px 10px;
+  font-size:12px;
+  color: var(--green2);
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.ing-tag.extra {
+  border-color: rgba(251,191,36,0.2);
+  color: var(--amber);
+  background: rgba(251,191,36,0.05);
+}
+
+/* pasos */
+.pasos { list-style:none; }
+.paso {
+  display:flex;
+  gap:12px;
+  margin-bottom:14px;
+  align-items:flex-start;
+}
+.paso-num {
+  width:24px; height:24px;
+  background: var(--green-dim);
+  color: var(--green);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:700;
+  flex-shrink:0;
+  margin-top:1px;
+}
+.paso-txt {
+  font-size:13.5px;
+  color: rgba(255,255,255,0.8);
+  line-height:1.55;
+}
+.paso-txt strong { color:var(--green2); }
+.paso-txt em { color:var(--amber); font-style:normal; }
+
+/* tips */
+.tip-box {
+  background: rgba(251,191,36,0.06);
+  border:1px solid rgba(251,191,36,0.15);
+  border-radius:10px;
+  padding:12px 14px;
+  margin-top:4px;
+}
+.tip-box p {
+  font-size:12.5px;
+  color:rgba(255,255,255,0.65);
+  line-height:1.6;
+}
+.tip-box p + p { margin-top:6px; }
+.tip-box strong { color:var(--amber); }
+
+/* nutri info */
+.nutri-row {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:4px;
+}
+.nutri-pill {
+  background: var(--card2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding: 4px 10px;
+  font-size:11px;
+}
+.nutri-pill span { color:var(--muted); }
+.nutri-pill strong { color:var(--green); }
+
+/* alan badge */
+.alan-swap {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background: rgba(251,191,36,0.07);
+  border:1px solid rgba(251,191,36,0.2);
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:12px;
+  color:var(--amber);
+  margin-top:10px;
+}
+
+/* ─── GUIDE SECTION ─── */
+.guide-section {
+  padding: 0 16px 48px;
+}
+.guide-card {
+  background: var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:16px;
+}
+.guide-card h3 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;
+  color:white;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.guide-card ol, .guide-card ul { padding-left:0; list-style:none; }
+.guide-card li {
+  padding: 8px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+  color:rgba(255,255,255,0.75);
+  line-height:1.55;
+  display:flex;
+  gap:10px;
+}
+.guide-card li:last-child { border-bottom:none; }
+.guide-card li .n {
+  color:var(--green);
+  font-weight:700;
+  flex-shrink:0;
+  width:22px;
+}
+.guide-card li .bullet { color:var(--green); flex-shrink:0; }
+.guide-card li strong { color:var(--green2); }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:400px){
+  .hero h1 { font-size:36px; }
+  .meal-nombre { font-size:14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-tag">Plan Nutricional · Dra. Valerio</div>
+  <h1>Tu semana<br><span>bien comida</span></h1>
+  <p class="hero-sub">Lunes → Sábado · 3 personas · Prep nocturno</p>
+  <div class="chips">
+    <span class="chip">👩 Miriam, 46</span>
+    <span class="chip">👩 Vaiolet, 21</span>
+    <span class="chip">👨 Alan, 19</span>
+    <span class="chip">🕕 Despiertan 6:00 am</span>
+    <span class="chip">⏱ 30–45 min cocina</span>
+  </div>
+  <div class="alan-note">⚠️ Alan sin nopal → sustituir con espinaca o verdura verde</div>
+</div>
+
+<!-- HORARIO DEL DÍA -->
+<div style="padding:0 16px; margin-bottom:8px;">
+  <p style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Horario diario</p>
+</div>
+<div class="horario-strip">
+  <div class="h-slot"><span class="emoji">⏰</span><div class="hora">6:00</div><div class="momento">Despertar</div></div>
+  <div class="h-slot"><span class="emoji">🌅</span><div class="hora">6:30</div><div class="momento">Desayuno</div></div>
+  <div class="h-slot"><span class="emoji">🍎</span><div class="hora">10:00</div><div class="momento">Colación 1</div></div>
+  <div class="h-slot"><span class="emoji">🍽️</span><div class="hora">14:00</div><div class="momento">Comida</div></div>
+  <div class="h-slot"><span class="emoji">🥕</span><div class="hora">17:00</div><div class="momento">Colación 2</div></div>
+  <div class="h-slot"><span class="emoji">🌙</span><div class="hora">20:00</div><div class="momento">Cena</div></div>
+  <div class="h-slot"><span class="emoji">🔪</span><div class="hora">21:00</div><div class="momento">Prep mañana</div></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="showDay('lunes',this)">Lunes</button>
+    <button class="tab" onclick="showDay('martes',this)">Martes</button>
+    <button class="tab" onclick="showDay('miercoles',this)">Miércoles</button>
+    <button class="tab" onclick="showDay('jueves',this)">Jueves</button>
+    <button class="tab" onclick="showDay('viernes',this)">Viernes</button>
+    <button class="tab" onclick="showDay('sabado',this)">Sábado</button>
+    <button class="tab" onclick="showDay('guia',this)">📋 Guía</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     LUNES
+════════════════════════════════════════════ -->
+<div id="day-lunes" class="day-view active">
+
+  <div class="prep-banner">
+    <div class="icon">🌙</div>
+    <div>
+      <h4>Prep nocturno del DOMINGO (para el lunes)</h4>
+      <ul>
+        <li>Pelar y partir la toronja, guardar en contenedor tapado en el refri</li>
+        <li>Sacar el pan tostado y dejar listo en la barra</li>
+        <li>Descongelar el pollo si está congelado (pasar al refri)</li>
+        <li>Lavar y cortar las verduras para el tepanyaki (chayote, calabaza, etc.)</li>
+        <li>Dejar la leche light accesible</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- DESAYUNO -->
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-desayuno">🌅</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-desayuno">Desayuno</div>
+        <div class="meal-nombre">Huevo a la mexicana · Pan tostado · Toronja · Leche light</div>
+        <div class="meal-hora">🕡 6:30 am · ~15 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="section-label">Ingredientes (por 3 personas)</div>
+      <div class="ingredientes">
+        <span class="ing-tag">🥚 3 huevos</span>
+        <span class="ing-tag">🍅 1 jitomate</span>
+        <span class="ing-tag">🧅 ¼ cebolla</span>
+        <span class="ing-tag">🌶 1 chile serrano</span>
+        <span class="ing-tag">🍞 3 rebanadas pan integral</span>
+        <span class="ing-tag">🍊 3 toronjas</span>
+        <span class="ing-tag">🥛 3 vasos leche light</span>
+        <span class="ing-tag">🧂 Sal y aceite spray</span>
+      </div>
+      <div class="section-label">Preparación paso a paso</div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Pica finamente el jitomate, cebolla y chile. <strong>Reserva.</strong></div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Rocía el sartén con aceite spray, calienta a fuego medio. Sofríe la cebolla <em>1 min</em> hasta transparentar.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Agrega el jitomate y chile, cocina <em>2 min</em> hasta que suelte jugo.</div></li>
+        <li class="paso"><div class="paso-num">4</div><div class="paso-txt">Bate los 3 huevos con pizca de sal, vierte al sartén. Revuelve suavemente a fuego bajo hasta cuajar. <strong>No sobrecocines</strong> — quedan más jugosos.</div></li>
+        <li class="paso"><div class="paso-num">5</div><div class="paso-txt">Tuesta el pan. Sirve junto al huevo.</div></li>
+        <li class="paso"><div class="paso-num">6</div><div class="paso-txt">Pela las toronjas ya prep de anoche. Sirve la leche fría.</div></li>
+      </ol>
+      <div class="alan-swap">⚠️ Alan: sin nopal — el huevo a la mexicana ya no lo lleva, sin cambios necesarios</div>
+      <div class="section-label">Valores nutricionales aprox. (por persona)</div>
+      <div class="nutri-row">
+        <div class="nutri-pill"><span>Calorías </span><strong>~320 kcal</strong></div>
+        <div class="nutri-pill"><span>Proteína </span><strong>~18 g</strong></div>
+        <div class="nutri-pill"><span>Carbos </span><strong>~35 g</strong></div>
+        <div class="nutri-pill"><span>Fibra </span><strong>~5 g</strong></div>
+      </div>
+      <div class="section-label">Tips nutricionales</div>
+      <div class="tip-box">
+        <p>🟡 La <strong>toronja en ayunas</strong> activa el metabolismo y ayuda con la sensación de saciedad gracias a su fibra soluble (pectina).</p>
+        <p>🟡 La <strong>leche light</strong> aporta calcio sin exceso de grasa. Si alguien no quiere leche, puede sustituir con 1 yogurt natural sin azúcar.</p>
+        <p>🟡 Come despacio — los primeros 20 min del desayuno son clave para activar las señales de saciedad.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLACIÓN 1 -->
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion1">🍎</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 1</div>
+        <div class="meal-nombre">Papaya · Galletas Marías</div>
+        <div class="meal-hora">🕙 10:00 am · sin preparación</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="section-label">Porciones (por persona)</div>
+      <div class="ingredientes">
+        <span class="ing-tag">🍈 1 taza papaya picada</span>
+        <span class="ing-tag">🍪 4 galletas Marías</span>
+      </div>
+      <div class="section-label">Cómo servir</div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Pica la papaya en cubos la noche anterior y guarda en bolsa o tupper. Por la mañana ya está lista para llevar o servir.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Acompaña con 4 galletas Marías. Puedes agregar <strong>unas gotitas de limón</strong> a la papaya para potenciar el sabor.</div></li>
+      </ol>
+      <div class="tip-box">
+        <p>🟡 La <strong>papaya</strong> contiene papaína, una enzima que mejora la digestión. Ideal a media mañana.</p>
+        <p>🟡 Las galletas Marías aportan carbohidratos simples para mantener la energía sin pico de azúcar exagerado si se comen junto a la fruta.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMIDA -->
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-comida">🍽️</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-comida">Comida</div>
+        <div class="meal-nombre">Arroz · Tepanyaki de pollo con verduras · Ensalada</div>
+        <div class="meal-hora">🕑 2:00 pm · ~35 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="section-label">Ingredientes (3 personas)</div>
+      <div class="ingredientes">
+        <span class="ing-tag">🍚 1½ taza arroz (ya tienes)</span>
+        <span class="ing-tag">🍗 600 g pechuga en tiras</span>
+        <span class="ing-tag">🥦 1 taza brócoli (ya tienes)</span>
+        <span class="ing-tag">🥕 1 zanahoria en juliana</span>
+        <span class="ing-tag">🫛 1 taza ejotes o calabaza</span>
+        <span class="ing-tag">🧅 ½ cebolla en tiras</span>
+        <span class="ing-tag">🧄 2 dientes ajo</span>
+        <span class="ing-tag">🧂 Sal, pimienta, aceite spray</span>
+        <span class="ing-tag">🥬 Lechuga para ensalada</span>
+        <span class="ing-tag">🍅 1 jitomate</span>
+      </div>
+      <div class="section-label">Preparación paso a paso</div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt"><strong>Arroz:</strong> Lava el arroz hasta que el agua salga casi transparente. Calienta sartén con aceite spray, sofríe el arroz seco <em>3 min</em> hasta dorar. Agrega 3 tazas agua caliente + sal. Tapa y cocina a fuego bajo <em>18 min</em> sin destapar.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt"><strong>Marinada rápida:</strong> Corta el pollo en tiras. Sazona con sal, pimienta y ajo machacado. Deja reposar <em>5 min</em> (o toda la noche si hiciste prep).</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt"><strong>Tepanyaki:</strong> Calienta sartén o comal grande a fuego alto. Cocina el pollo <em>4-5 min</em> por lado sin mover para que dore. Retira y reserva.</div></li>
+        <li class="paso"><div class="paso-num">4</div><div class="paso-txt">En el mismo sartén agrega las verduras: primero la zanahoria y brócoli <em>3 min</em>, luego la cebolla y calabaza <em>2 min</em>. Las verduras deben quedar <strong>al dente</strong>, con color vivo.</div></li>
+        <li class="paso"><div class="paso-num">5</div><div class="paso-txt">Regresa el pollo, mezcla todo, rectifica sal.</div></li>
+        <li class="paso"><div class="paso-num">6</div><div class="paso-txt"><strong>Ensalada:</strong> Pica lechuga y jitomate, sazona con sal y limón (sin aceite o poquísimo).</div></li>
+      </ol>
+      <div class="alan-swap">⚠️ Alan: sin cambios — este platillo no lleva nopal</div>
+      <div class="section-label">Valores nutricionales aprox. (por persona)</div>
+      <div class="nutri-row">
+        <div class="nutri-pill"><span>Calorías </span><strong>~480 kcal</strong></div>
+        <div class="nutri-pill"><span>Proteína </span><strong>~38 g</strong></div>
+        <div class="nutri-pill"><span>Carbos </span><strong>~45 g</strong></div>
+        <div class="nutri-pill"><span>Fibra </span><strong>~7 g</strong></div>
+      </div>
+      <div class="tip-box">
+        <p>🟡 Cocinar las verduras <strong>al dente</strong> conserva hasta 40% más vitaminas que cocerlas de más.</p>
+        <p>🟡 Miriam (46 años): asegúrese de incluir bastante brócoli — rico en calcio y antioxidantes importantes en esta etapa.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLACIÓN 2 -->
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion2">🥕</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 2</div>
+        <div class="meal-nombre">1 taza de papaya</div>
+        <div class="meal-hora">🕔 5:00 pm · sin prep</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍈 1 taza papaya (lo que sobró del prep)</span>
+      </div>
+      <div class="tip-box">
+        <p>🟡 Colación ligera entre comida y cena para evitar llegar con demasiada hambre a la noche y comer de más.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENA -->
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-cena">🌙</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-cena">Cena</div>
+        <div class="meal-nombre">Sandwich de jamón y queso · 3 rebanadas de queso panela con aguacate</div>
+        <div class="meal-hora">🕗 8:00 pm · ~10 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="section-label">Ingredientes (3 personas)</div>
+      <div class="ingredientes">
+        <span class="ing-tag">🍞 6 rebanadas pan integral (ya tienes)</span>
+        <span class="ing-tag">🥩 6 rebanadas jamón (ya tienes)</span>
+        <span class="ing-tag">🧀 3 rebanadas queso panela</span>
+        <span class="ing-tag">🥑 1 aguacate grande (¼ por persona)</span>
+        <span class="ing-tag">🥬 Lechuga, jitomate</span>
+        <span class="ing-tag">🫙 Mayonesa light (ya tienes)</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Unta una capa delgada de mayonesa light en el pan.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Coloca 2 rebanadas de jamón, lechuga, jitomate y queso panela.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Sirve con ¼ aguacate rebanado al lado. Añade sal y limón al aguacate.</div></li>
+      </ol>
+      <div class="tip-box">
+        <p>🟡 La cena debe ser <strong>ligera y proteica</strong> — el sandwich cumple eso perfectamente.</p>
+        <p>🟡 El aguacate aporta grasas saludables que dan saciedad nocturna sin provocar pico de insulina.</p>
+        <p>🟡 <strong>Cena antes de las 8:30 pm</strong> — dejar al menos 2 horas antes de dormir.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MARTES
+════════════════════════════════════════════ -->
+<div id="day-martes" class="day-view">
+
+  <div class="prep-banner">
+    <div class="icon">🌙</div>
+    <div>
+      <h4>Prep nocturno del LUNES (para el martes)</h4>
+      <ul>
+        <li>Abrir las latas de atún y escurrir, guardar en tupper con tapa en el refri</li>
+        <li>Lavar y escurrir la lechuga para la ensalada de atún</li>
+        <li>Sacar las ciruelas rojas para la colación (no necesitan frío)</li>
+        <li>Preparar el fideo: dorar el fideo en seco, guardar en bolsa (solo se cocerá al día siguiente)</li>
+        <li>Descongelar el pollo para el miércoles (pasar al refri)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-desayuno">🌅</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-desayuno">Desayuno</div>
+        <div class="meal-nombre">Quesadilla de queso panela · Salsa roja o verde · Toronja</div>
+        <div class="meal-hora">🕡 6:30 am · ~15 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="section-label">Ingredientes (3 personas)</div>
+      <div class="ingredientes">
+        <span class="ing-tag">🫓 6 tortillas de maíz</span>
+        <span class="ing-tag">🧀 150 g queso panela en rebanadas</span>
+        <span class="ing-tag">🫙 Salsa roja o verde al gusto</span>
+        <span class="ing-tag">🍊 3 toronjas</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Calienta el comal a fuego medio. Pon la tortilla, agrega rebanadas de queso panela encima.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Dobla la tortilla a la mitad cuando el queso empiece a suavizar (<em>~2 min</em>). Voltea y calienta <em>1 min</em> más.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Cada persona hace 2 quesadillas. Sirve con salsa al gusto y toronja.</div></li>
+      </ol>
+      <div class="tip-box">
+        <p>🟡 El queso panela es uno de los quesos más bajos en grasa y sodio — ideal para dieta.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion1">🍎</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 1</div>
+        <div class="meal-nombre">3 ciruelas rojas · Palomitas de microondas</div>
+        <div class="meal-hora">🕙 10:00 am · sin prep</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍒 3 ciruelas rojas c/u</span>
+        <span class="ing-tag">🍿 1 bolsa palomitas light (para los 3)</span>
+      </div>
+      <div class="tip-box">
+        <p>🟡 Las ciruelas rojas son ricas en antioxidantes y ayudan a la digestión. Cómelas con todo y cáscara.</p>
+        <p>🟡 Comparte 1 bolsa de palomitas entre los 3 — la porción individual es pequeña y así no se exceden.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-comida">🍽️</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-comida">Comida</div>
+        <div class="meal-nombre">Sopa de fideo seco · Filete de pescado a la veracruzana · Ensalada verde · Tortilla</div>
+        <div class="meal-hora">🕑 2:00 pm · ~40 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="section-label">Ingredientes (3 personas)</div>
+      <div class="ingredientes">
+        <span class="ing-tag">🍝 200 g fideo delgado</span>
+        <span class="ing-tag">🐟 3 filetes pescado (ya tienes)</span>
+        <span class="ing-tag">🍅 3 jitomates</span>
+        <span class="ing-tag">🧅 ½ cebolla</span>
+        <span class="ing-tag">🧄 2 dientes ajo</span>
+        <span class="ing-tag">🫙 Aceitunas opcionales</span>
+        <span class="ing-tag">🌶 Chile al gusto</span>
+        <span class="ing-tag">🫓 3 tortillas</span>
+        <span class="ing-tag">🥬 Lechuga, pepino, jitomate</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt"><strong>Fideo seco:</strong> Dora el fideo en sartén seco <em>3 min</em> a fuego medio hasta dorar. Licúa jitomate + ½ cebolla + ajo con poca agua.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Vierte la salsa de jitomate sobre el fideo dorado. Cocina a fuego medio-bajo <em>12-15 min</em> tapado hasta que absorba el líquido. <strong>No mover</strong> — así queda "seco".</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt"><strong>Pescado veracruzana:</strong> Sazona los filetes con sal y pimienta. En sartén con aceite spray dora <em>3 min por lado</em>.</div></li>
+        <li class="paso"><div class="paso-num">4</div><div class="paso-txt">Prepara la salsa: sofríe cebolla y ajo, agrega jitomate picado, chile y aceitunas si tienes. Cocina <em>5 min</em>. Vierte sobre el pescado y tapa <em>3 min</em> más.</div></li>
+        <li class="paso"><div class="paso-num">5</div><div class="paso-txt">Ensalada: lechuga + pepino + jitomate, sal y limón.</div></li>
+      </ol>
+      <div class="tip-box">
+        <p>🟡 El pescado aporta omega-3 que reduce inflamación. Para Miriam es especialmente importante para salud cardiovascular y articular.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion2">🥕</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 2</div>
+        <div class="meal-nombre">3 ciruelas rojas</div>
+        <div class="meal-hora">🕔 5:00 pm</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes"><span class="ing-tag">🍒 3 ciruelas por persona</span></div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-cena">🌙</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-cena">Cena</div>
+        <div class="meal-nombre">Ensalada de atún con mayonesa light · Verduras · Galletas saladas</div>
+        <div class="meal-hora">🕗 8:00 pm · ~10 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🐟 1 lata atún por persona</span>
+        <span class="ing-tag">🥬 Lechuga</span>
+        <span class="ing-tag">🍅 Jitomate</span>
+        <span class="ing-tag">🥒 Pepino</span>
+        <span class="ing-tag">🫙 1 cdta mayonesa light (ya tienes)</span>
+        <span class="ing-tag">🍪 5 galletas saladas integrales</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Escurre bien el atún (lo dejaste en el refri listo). Mezcla con la mayonesa light.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Sirve sobre cama de lechuga con jitomate y pepino picados. Acompaña con galletas.</div></li>
+      </ol>
+      <div class="tip-box">
+        <p>🟡 Cena alta en proteína y baja en carbos — ideal para recuperación nocturna muscular.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MIÉRCOLES
+════════════════════════════════════════════ -->
+<div id="day-miercoles" class="day-view">
+  <div class="prep-banner">
+    <div class="icon">🌙</div>
+    <div>
+      <h4>Prep nocturno del MARTES (para el miércoles)</h4>
+      <ul>
+        <li>Marinar el pollo: mezclar pechuga con sal, ajo, pimienta y guardar tapado en refri</li>
+        <li>Limpiar y rebanar los champiñones, guardar en bolsa</li>
+        <li>Picar las verduras para la sopa (chayote, calabaza, lo que vayas a usar)</li>
+        <li>Dejar lista la salsa ranchera en licuadora (licúa jitomate + cebolla + ajo + chile) y refrigera</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-desayuno">🌅</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-desayuno">Desayuno</div>
+        <div class="meal-nombre">Huevo estrellado · Tortilla · Salsa ranchera · Toronja</div>
+        <div class="meal-hora">🕡 6:30 am · ~15 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🥚 3 huevos (1 c/u)</span>
+        <span class="ing-tag">🫓 3 tortillas</span>
+        <span class="ing-tag">🫙 Salsa ranchera (prep de anoche)</span>
+        <span class="ing-tag">🍊 3 toronjas</span>
+        <span class="ing-tag">🧂 Aceite spray, sal</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Calienta la salsa ranchera en ollita a fuego bajo <em>3 min</em>.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Rocía sartén con aceite spray. Fríe cada huevo sin romper la yema, a fuego medio-bajo <em>2-3 min</em>.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Calienta las tortillas en el comal. Sirve el huevo sobre la tortilla y baña con salsa caliente.</div></li>
+      </ol>
+      <div class="alan-swap">⚠️ Alan: igual para todos — sin cambios</div>
+      <div class="tip-box">
+        <p>🟡 La yema del huevo contiene colina, esencial para el cerebro. No la descartes a menos que el médico lo indique.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion1">🍎</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 1</div>
+        <div class="meal-nombre">1 manzana</div>
+        <div class="meal-hora">🕙 10:00 am</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes"><span class="ing-tag">🍎 1 manzana entera c/u</span></div>
+      <div class="tip-box"><p>🟡 Come la manzana con cáscara — ahí está la mayor concentración de fibra y quercetina (antiinflamatorio natural).</p></div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-comida">🍽️</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-comida">Comida</div>
+        <div class="meal-nombre">Sopa de verduras · Pollo al horno con champiñones · Tortilla</div>
+        <div class="meal-hora">🕑 2:00 pm · ~40 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍗 600 g pechuga marinada</span>
+        <span class="ing-tag">🍄 300 g champiñones</span>
+        <span class="ing-tag">🥦 Brócoli y coliflor (ya tienes)</span>
+        <span class="ing-tag">🥕 1 zanahoria</span>
+        <span class="ing-tag">🫛 1 chayote</span>
+        <span class="ing-tag">🧄 3 dientes ajo</span>
+        <span class="ing-tag">🫓 3 tortillas</span>
+        <span class="ing-tag">🧂 Hierbas al gusto</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt"><strong>Sopa de verduras:</strong> Hierve 1 litro de agua. Agrega zanahoria, chayote y brócoli en trozos. Sazona con sal y ajo. Cocina <em>15 min</em> a fuego medio.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt"><strong>Pollo al sartén (simula horno):</strong> En sartén tapado a fuego medio-bajo, cocina las pechugas marinadas <em>8 min</em> por lado. Los champiñones agrega al sartén los últimos <em>5 min</em>.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Sirve la sopa en tazón, el pollo con champiñones en plato, y 1 tortilla caliente.</div></li>
+      </ol>
+      <div class="tip-box">
+        <p>🟡 Los champiñones son fuente de vitamina D y selenio — potencian el sistema inmune.</p>
+        <p>🟡 La sopa de verduras hidrata y da saciedad sin muchas calorías. Ideal para el mediodía.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion2">🥕</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 2</div>
+        <div class="meal-nombre">1 manzana</div>
+        <div class="meal-hora">🕔 5:00 pm</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body"><div class="ingredientes"><span class="ing-tag">🍎 1 manzana c/u</span></div></div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-cena">🌙</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-cena">Cena</div>
+        <div class="meal-nombre">Salchicha asada · Tostada · Ensalada · Ciruela pasa</div>
+        <div class="meal-hora">🕗 8:00 pm · ~15 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🌭 2 salchichas p/persona</span>
+        <span class="ing-tag">🫓 1 tostada sin grasa</span>
+        <span class="ing-tag">🥬 Ensalada verde</span>
+        <span class="ing-tag">🍇 3-4 ciruelas pasa</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Asa las salchichas en el comal sin aceite, <em>4-5 min</em> girándolas.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Sirve con tostada, ensalada verde y las ciruelas pasa como postre natural.</div></li>
+      </ol>
+      <div class="tip-box">
+        <p>🟡 Las ciruelas pasa son uno de los mejores reguladores del tránsito intestinal. 3-4 piezas son suficientes.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     JUEVES
+════════════════════════════════════════════ -->
+<div id="day-jueves" class="day-view">
+  <div class="prep-banner">
+    <div class="icon">🌙</div>
+    <div>
+      <h4>Prep nocturno del MIÉRCOLES (para el jueves)</h4>
+      <ul>
+        <li>Pelar y rallar zanahorias, guardar en bolsa con tapa</li>
+        <li>Cortar pepinos en bastones, refrigerar en agua con sal para que estén frescos</li>
+        <li>Preparar el pollo en salsa roja: sofríe cebolla, agrega jitomate licuado y deja reducir. Guarda la salsa en refri</li>
+        <li>Remojar los rollos de jamón si los vas a rellenar (opcional, se hacen rápido)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-desayuno">🌅</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-desayuno">Desayuno</div>
+        <div class="meal-nombre">Toronja · Cereal All Bran · Leche descremada</div>
+        <div class="meal-hora">🕡 6:30 am · ~5 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍊 3 toronjas</span>
+        <span class="ing-tag">🥣 1 taza cereal All Bran c/u</span>
+        <span class="ing-tag">🥛 1 taza leche descremada c/u</span>
+      </div>
+      <div class="tip-box">
+        <p>🟡 El cereal de salvado es alto en fibra soluble — regula el colesterol y la glucosa. Ideal para Miriam.</p>
+        <p>🟡 Desayuno más rápido de la semana — sin cocción. Perfecto para días con prisa.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion1">🍎</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 1</div>
+        <div class="meal-nombre">1 taza de melón · Pepinos y zanahorias con limón y chile</div>
+        <div class="meal-hora">🕙 10:00 am</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍈 1 taza melón picado</span>
+        <span class="ing-tag">🥒 Bastones de pepino</span>
+        <span class="ing-tag">🥕 Zanahoria rallada o en bastones</span>
+        <span class="ing-tag">🍋 Limón y chile en polvo al gusto</span>
+      </div>
+      <div class="tip-box"><p>🟡 Colación hidratante y llena de micronutrientes. El chile en polvo acelera ligeramente el metabolismo.</p></div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-comida">🍽️</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-comida">Comida</div>
+        <div class="meal-nombre">Ensalada verde · Pollo a la jardinera en salsa roja · 2 tortillas</div>
+        <div class="meal-hora">🕑 2:00 pm · ~30 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍗 600 g pechuga en cubos</span>
+        <span class="ing-tag">🥦 Brócoli, coliflor (ya tienes)</span>
+        <span class="ing-tag">🫛 Ejotes, chayote</span>
+        <span class="ing-tag">🍅 Salsa roja (prep de anoche)</span>
+        <span class="ing-tag">🫓 6 tortillas</span>
+        <span class="ing-tag">🥬 Lechuga, pepino</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Calienta la salsa roja en olla a fuego medio. Agrega el pollo en cubos y cocina <em>10 min</em>.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Agrega las verduras: primero las más duras (ejotes, chayote) <em>5 min</em>, luego brócoli y coliflor <em>3 min</em> más.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Sirve con ensalada de lechuga y pepino, 2 tortillas calientes.</div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion2">🥕</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 2</div>
+        <div class="meal-nombre">1 taza melón</div>
+        <div class="meal-hora">🕔 5:00 pm</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body"><div class="ingredientes"><span class="ing-tag">🍈 1 taza melón c/u</span></div></div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-cena">🌙</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-cena">Cena</div>
+        <div class="meal-nombre">Rollitos de jamón rellenos · Tostada sin grasa · Ensalada verde</div>
+        <div class="meal-hora">🕗 8:00 pm · ~10 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🥩 3 rollitos jamón relleno (ya tienes)</span>
+        <span class="ing-tag">🧀 Queso panela en cubos</span>
+        <span class="ing-tag">🫓 1 tostada sin grasa</span>
+        <span class="ing-tag">🥬 Ensalada verde</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Extiende las rebanadas de jamón. Pon un cubo de queso panela en cada una. Enrolla y asegura con palillo.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Calienta en comal 2 min por lado. Sirve con tostada y ensalada.</div></li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     VIERNES
+════════════════════════════════════════════ -->
+<div id="day-viernes" class="day-view">
+  <div class="prep-banner">
+    <div class="icon">🌙</div>
+    <div>
+      <h4>Prep nocturno del JUEVES (para el viernes)</h4>
+      <ul>
+        <li>Cocer los frijoles si son de olla (dejarlos toda la noche o usar olla express)</li>
+        <li>Sazonar los filetes de pescado con sal, limón y ajo. Refrigerar tapados</li>
+        <li>Preparar la salsa roja para el pollo y para los chilaquiles del sábado</li>
+        <li>Pelar y rebanar el jitomate para el desayuno de mañana</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-desayuno">🌅</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-desayuno">Desayuno</div>
+        <div class="meal-nombre">Toronja · 3 rebanadas queso panela a la plancha · Pan tostado · Jitomate</div>
+        <div class="meal-hora">🕡 6:30 am · ~15 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍊 3 toronjas</span>
+        <span class="ing-tag">🧀 3 rebanadas queso panela gruesas</span>
+        <span class="ing-tag">🍞 3 rebanadas pan integral (ya tienes)</span>
+        <span class="ing-tag">🍅 3 rodajas jitomate</span>
+        <span class="ing-tag">🧂 Orégano y sal</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Calienta el comal. Pon las rebanadas de queso panela directo en el comal seco. Deja <em>2-3 min</em> sin mover hasta que dore. Voltea y repite.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Sirve sobre el pan tostado con rodajas de jitomate encima. Espolvorea orégano y sal.</div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion1">🍎</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 1</div>
+        <div class="meal-nombre">2 limas · 4 Galletas Marías</div>
+        <div class="meal-hora">🕙 10:00 am</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍋 2 limas c/u</span>
+        <span class="ing-tag">🍪 4 galletas Marías</span>
+      </div>
+      <div class="tip-box"><p>🟡 Las limas son ricas en vitamina C. Come la pulpa completa para aprovechar la fibra. Si las limas son muy ácidas, puedes mezclar con un poco de miel.</p></div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-comida">🍽️</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-comida">Comida</div>
+        <div class="meal-nombre">Taza de espagueti · Filete de pescado empapelado · Verduras cocidas · Tortilla</div>
+        <div class="meal-hora">🕑 2:00 pm · ~35 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍝 200 g espagueti</span>
+        <span class="ing-tag">🐟 3 filetes pescado marinados (ya tienes)</span>
+        <span class="ing-tag">🍅 Jitomate, cebolla, chile</span>
+        <span class="ing-tag">🥦 Brócoli, coliflor (ya tienes)</span>
+        <span class="ing-tag">🫓 3 tortillas</span>
+        <span class="ing-tag">🧂 Papel aluminio</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt"><strong>Espagueti:</strong> Hierve agua con sal. Cuece el espagueti <em>al dente</em> (8-10 min). Escurre, mezcla con jitomate picado crudo, cebolla, sal. Nada de mantequilla.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt"><strong>Pescado empapelado:</strong> Coloca cada filete en papel aluminio. Encima: rodajas de jitomate, cebolla, chile, sal, gotitas de limón. Cierra el papel formando un paquete.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Pon los paquetes en el comal a fuego medio <em>12-15 min</em>. El vapor dentro cocina el pescado perfectamente.</div></li>
+        <li class="paso"><div class="paso-num">4</div><div class="paso-txt">Cuece al vapor el brócoli y coliflor <em>5 min</em> (o en microondas 3 min con poca agua).</div></li>
+      </ol>
+      <div class="tip-box"><p>🟡 El empapelado es una técnica que no requiere aceite y conserva todos los jugos y nutrientes del pescado.</p></div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion2">🥕</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 2</div>
+        <div class="meal-nombre">2 limas</div>
+        <div class="meal-hora">🕔 5:00 pm</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body"><div class="ingredientes"><span class="ing-tag">🍋 2 limas c/u</span></div></div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-cena">🌙</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-cena">Cena</div>
+        <div class="meal-nombre">Enfrijoladas con queso panela y crema light · Tortilla</div>
+        <div class="meal-hora">🕗 8:00 pm · ~20 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🫘 Frijoles cocidos (prep de anoche)</span>
+        <span class="ing-tag">🧀 Queso panela desmenuzado</span>
+        <span class="ing-tag">🫙 1 cdta crema light</span>
+        <span class="ing-tag">🫓 6 tortillas (2 c/u)</span>
+        <span class="ing-tag">🌶 Chile al gusto</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Licúa los frijoles cocidos con poca agua, sal y chile. Calienta en sartén <em>5 min</em> hasta espesar.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Pasa cada tortilla por los frijoles calientes (báñala bien). Dobla a la mitad.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Sirve 2 enfrijoladas por persona. Encima: queso panela desmenuzado y 1 cdta crema light.</div></li>
+      </ol>
+      <div class="tip-box"><p>🟡 Los frijoles son una de las mejores fuentes de proteína vegetal y fibra. Excelente cena para Miriam por su aporte de hierro y folato.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SÁBADO
+════════════════════════════════════════════ -->
+<div id="day-sabado" class="day-view">
+  <div class="prep-banner">
+    <div class="icon">🌙</div>
+    <div>
+      <h4>Prep nocturno del VIERNES (para el sábado)</h4>
+      <ul>
+        <li>Freír ligeramente las tortillas para chilaquiles (o dejarlas reposar al aire para que se sequen)</li>
+        <li>Sazonar la carne molida con sal, ajo, cebolla. Refrigerar</li>
+        <li>Tener lista la salsa verde o roja para los chilaquiles</li>
+        <li>Desmenuzar el pollo cocido que sobró de la semana (si hay)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-desayuno">🌅</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-desayuno">Desayuno</div>
+        <div class="meal-nombre">Toronja · Chilaquiles verdes con pollo · Crema y queso panela</div>
+        <div class="meal-hora">🕡 6:30 am · ~20 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍊 3 toronjas</span>
+        <span class="ing-tag">🫓 12 tortillas (cortadas en triángulos y secas)</span>
+        <span class="ing-tag">🌿 Salsa verde (tomatillo, chile, cilantro)</span>
+        <span class="ing-tag">🍗 Pollo desmenuzado</span>
+        <span class="ing-tag">🧀 Queso panela</span>
+        <span class="ing-tag">🫙 1 cdta crema light c/u</span>
+        <span class="ing-tag">🧅 Cebolla morada en aros</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Calienta la salsa verde en sartén amplio a fuego medio. Prueba de sal.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Agrega los triángulos de tortilla seca. Mezcla rápido para bañarlos. <em>2 min</em> — no más, deben quedar con algo de textura, no aguados.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Sirve inmediatamente. Encima: pollo desmenuzado, queso panela, crema y aros de cebolla morada.</div></li>
+      </ol>
+      <div class="alan-swap">⚠️ Alan: sin cambios — chilaquiles verdes no llevan nopal</div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion1">🍎</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 1</div>
+        <div class="meal-nombre">1 kiwi · Palomitas de microondas</div>
+        <div class="meal-hora">🕙 10:00 am</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🥝 1 kiwi c/u</span>
+        <span class="ing-tag">🍿 1 bolsa palomitas light (compartida)</span>
+      </div>
+      <div class="tip-box"><p>🟡 El kiwi tiene más vitamina C que la naranja, y contiene actinidina que ayuda a digerir proteínas. Cómelo con todo y la piel si puedes (lávala bien).</p></div>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-comida">🍽️</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-comida">Comida</div>
+        <div class="meal-nombre">Pasta o sopa con carne o pescado · Ensalada · Verduras · Fruta</div>
+        <div class="meal-hora">🕑 2:00 pm · ~35 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🍝 300 g espagueti o fideo</span>
+        <span class="ing-tag">🥩 500 g carne molida sazonada</span>
+        <span class="ing-tag">🍅 Jitomate, cebolla, ajo</span>
+        <span class="ing-tag">🥬 Ensalada verde</span>
+        <span class="ing-tag">🥦 Verduras cocidas</span>
+        <span class="ing-tag">🍎 1 fruta de temporada</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Dora la carne molida en sartén sin aceite a fuego alto <em>5 min</em>, desbaratando con cuchara. Escurre la grasa que suelte.</div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Agrega jitomate licuado, cebolla y ajo. Cocina <em>10 min</em> hasta que espese la salsa.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Cuece la pasta al dente. Mezcla con la salsa de carne.</div></li>
+        <li class="paso"><div class="paso-num">4</div><div class="paso-txt">Sirve con ensalada, verduras al vapor y la fruta de postre.</div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-colacion2">🥕</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-colacion">Colación 2</div>
+        <div class="meal-nombre">1 kiwi</div>
+        <div class="meal-hora">🕔 5:00 pm</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body"><div class="ingredientes"><span class="ing-tag">🥝 1 kiwi c/u</span></div></div>
+  </div>
+
+  <div class="meal-card" onclick="toggleMeal(this)">
+    <div class="meal-header">
+      <div class="meal-badge badge-cena">🌙</div>
+      <div class="meal-info">
+        <div class="meal-tipo tipo-cena">Cena</div>
+        <div class="meal-nombre">Quesadilla de queso Oaxaca · Pico de gallo</div>
+        <div class="meal-hora">🕗 8:00 pm · ~15 min</div>
+      </div>
+      <div class="meal-arrow">▼</div>
+    </div>
+    <div class="meal-body">
+      <div class="ingredientes">
+        <span class="ing-tag">🫓 6 tortillas (2 c/u)</span>
+        <span class="ing-tag">🧀 200 g queso Oaxaca</span>
+        <span class="ing-tag">🍅 Jitomate, cebolla, cilantro, chile</span>
+        <span class="ing-tag">🍋 Limón</span>
+      </div>
+      <ol class="pasos">
+        <li class="paso"><div class="paso-num">1</div><div class="paso-txt"><strong>Pico de gallo:</strong> Pica jitomate, cebolla y chile finamente. Mezcla con cilantro, sal y limón. <strong>Listo.</strong></div></li>
+        <li class="paso"><div class="paso-num">2</div><div class="paso-txt">Calienta el comal. Pon tortilla, agrega queso Oaxaca deshebrado encima. Dobla. Calienta 2 min por lado.</div></li>
+        <li class="paso"><div class="paso-num">3</div><div class="paso-txt">Sirve con el pico de gallo encima o al lado.</div></li>
+      </ol>
+      <div class="tip-box"><p>🟡 Termina bien la semana con una cena sabrosa pero ligera. El queso Oaxaca es más alto en grasa que el panela, pero en esta porción está dentro del balance semanal.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     GUÍA MAESTRA
+════════════════════════════════════════════ -->
+<div id="day-guia" class="day-view guide-section" style="padding:0 16px 48px;">
+
+  <div class="guide-card">
+    <h3>📋 Antes de empezar — Lista de materiales</h3>
+    <ul>
+      <li><span class="bullet">✓</span><div>Sartén antiadherente grande (para tepanyaki y pollo)</div></li>
+      <li><span class="bullet">✓</span><div>Comal (para tortillas, quesadillas, salchichas)</div></li>
+      <li><span class="bullet">✓</span><div>Olla mediana (arroz, frijoles, sopas)</div></li>
+      <li><span class="bullet">✓</span><div>Licuadora (salsas, frijoles)</div></li>
+      <li><span class="bullet">✓</span><div>Microondas (verduras al vapor rápido)</div></li>
+      <li><span class="bullet">✓</span><div>Papel aluminio (pescado empapelado)</div></li>
+      <li><span class="bullet">✓</span><div>Tuppers o bolsas con cierre (prep nocturno)</div></li>
+      <li><span class="bullet">✓</span><div>Tabla de picar y cuchillo bien afilado</div></li>
+      <li><span class="bullet">✓</span><div>Aceite en spray (cocina más ligera)</div></li>
+    </ul>
+  </div>
+
+  <div class="guide-card">
+    <h3>🔪 Sistema de prep nocturno (el secreto)</h3>
+    <ol class="pasos" style="margin-top:0">
+      <li class="paso"><div class="paso-num">1</div><div class="paso-txt">Después de cenar (~9 pm) Miriam o quien cocine hace el prep del día siguiente. <strong>Máximo 20-25 min.</strong></div></li>
+      <li class="paso"><div class="paso-num">2</div><div class="paso-txt"><strong>Regla de oro:</strong> Todo lo que se puede lavar, picar, marinar o licuar la noche anterior — se hace. El día siguiente solo calienta y ensambla.</div></li>
+      <li class="paso"><div class="paso-num">3</div><div class="paso-txt"><strong>Etiqueta los tuppers:</strong> "Des Martes", "Col Miér" — así no hay confusión en la mañana.</div></li>
+      <li class="paso"><div class="paso-num">4</div><div class="paso-txt"><strong>El refrigerador es tu aliado:</strong> Las verduras ya lavadas duran 3-4 días. Las proteínas marinadas duran 24 horas perfectamente.</div></li>
+    </ol>
+  </div>
+
+  <div class="guide-card">
+    <h3>💧 Hidratación (importantísimo)</h3>
+    <ul>
+      <li><span class="bullet">→</span><div><strong>Miriam (46 años):</strong> 2 litros de agua diarios mínimo. Puede hacer agua de pepino con limón sin azúcar.</div></li>
+      <li><span class="bullet">→</span><div><strong>Vaiolet y Alan:</strong> 1.8 a 2 litros diarios. Nada de refrescos ni jugos azucarados durante la dieta.</div></li>
+      <li><span class="bullet">→</span><div>Un vaso de agua <strong>antes de cada comida</strong> — reduce la cantidad que comes naturalmente.</div></li>
+      <li><span class="bullet">→</span><div>Si tienen hambre entre colaciones, primero toma agua. Muchas veces el cuerpo confunde sed con hambre.</div></li>
+    </ul>
+  </div>
+
+  <div class="guide-card">
+    <h3>⚖️ Porciones según edad y género</h3>
+    <ul>
+      <li><span class="bullet">→</span><div><strong>Miriam (46):</strong> Plato ligeramente más pequeño en carbohidratos (½ taza arroz/pasta), más verdura y proteína. Priorizar calcio (queso panela, leche).</div></li>
+      <li><span class="bullet">→</span><div><strong>Vaiolet (21):</strong> Porciones normales del plan tal cual está. Asegurarse de comer hierro (carne, frijoles) si hay ciclo menstrual.</div></li>
+      <li><span class="bullet">→</span><div><strong>Alan (19):</strong> Puede agregar ½ tortilla extra si tiene mucha actividad física. Es el único que puede necesitar un poco más de carbos.</div></li>
+    </ul>
+  </div>
+
+  <div class="guide-card">
+    <h3>🚫 Lo que NO deben hacer</h3>
+    <ul>
+      <li><span class="bullet">✗</span><div>Saltarse comidas — provoca ansiedad y atracones nocturnos</div></li>
+      <li><span class="bullet">✗</span><div>Comer frente a pantallas — se pierde la señal de saciedad</div></li>
+      <li><span class="bullet">✗</span><div>Agregar azúcar a nada — la fruta ya aporta azúcar natural</div></li>
+      <li><span class="bullet">✗</span><div>Sustituir agua por agua de sabor o té azucarado</div></li>
+      <li><span class="bullet">✗</span><div>Cenar después de las 9 pm</div></li>
+      <li><span class="bullet">✗</span><div>Cocinar con mantequilla — usar solo aceite en spray</div></li>
+    </ul>
+  </div>
+
+  <div class="guide-card">
+    <h3>✨ Tips extras opcionales</h3>
+    <ul>
+      <li><span class="bullet">💡</span><div><strong>Agua de sabor natural:</strong> Pepino + limón + menta. Sin azúcar. Excelente para variar.</div></li>
+      <li><span class="bullet">💡</span><div><strong>Si tienen hambre extra:</strong> Un vaso de leche descremada o 1 jitomate con sal y limón son opciones de emergencia sin romper la dieta.</div></li>
+      <li><span class="bullet">💡</span><div><strong>Especias gratis:</strong> Orégano, comino, chile de árbol, cilantro — dan sabor sin calorías. Úsalas sin miedo.</div></li>
+      <li><span class="bullet">💡</span><div><strong>Caminata de 20 min</strong> después de comer potencia los resultados de la dieta significativamente.</div></li>
+      <li><span class="bullet">💡</span><div><strong>Domingo libre con moderación:</strong> Un antojo está bien. Evita los ultraprocesados (frituras de bolsa, refrescos, etc.).</div></li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+function showDay(day, btn) {
+  document.querySelectorAll('.day-view').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('day-' + day).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMeal(card) {
+  card.classList.toggle('open');
+}
+</script>
+</body>
+</html>
